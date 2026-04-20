@@ -1,0 +1,2848 @@
+﻿<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>온라인메타 공정관리 시스템</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+:root {
+  --banana: #ffd54a;
+  --banana-deep: #f2b600;
+  --cream: #fffdf5;
+  --charcoal: #171514;
+  --ink: #2a2827;
+  --muted: #6e6966;
+  --mint: #2fd2aa;
+  --mint-dark: #10806a;
+  --line: #e8dfc7;
+  --card: rgba(255, 255, 255, 0.74);
+  --danger: #d94732;
+  --ok: #0a8f64;
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.12);
+  --radius-xl: 28px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Noto Sans KR', sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 10% 10%, #ffe88c 0, #ffe88c 9%, transparent 40%),
+    radial-gradient(circle at 90% 20%, #92f2db 0, #92f2db 8%, transparent 36%),
+    linear-gradient(150deg, #fffdf8 0%, #ffeccc 48%, #fff6df 100%);
+}
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(rgba(23, 21, 20, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 21, 20, 0.04) 1px, transparent 1px);
+  background-size: 34px 34px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.login-view {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: min(540px, 100%);
+  padding: 36px;
+  border-radius: var(--radius-xl);
+  border: 1.5px solid rgba(23, 21, 20, 0.08);
+  background: var(--card);
+  backdrop-filter: blur(4px);
+  box-shadow: var(--shadow);
+}
+
+.login-card h1 {
+  margin: 6px 0 8px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  letter-spacing: -0.02em;
+  color: var(--charcoal);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mint-dark);
+  font-weight: 700;
+}
+
+.desc {
+  margin: 0 0 24px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.stack {
+  display: grid;
+  gap: 14px;
+}
+
+label span,
+legend {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: #fffeff;
+}
+
+input[type='radio'],
+input[type='checkbox'] {
+  width: auto;
+  accent-color: #1d7a64;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid rgba(255, 213, 74, 0.8);
+  border-color: transparent;
+}
+
+.role-switch {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.role-switch label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  word-break: keep-all;
+  writing-mode: horizontal-tb;
+}
+
+.banana-btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 700;
+  color: #0f0e0e;
+  background: linear-gradient(180deg, var(--banana), var(--banana-deep));
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(242, 182, 0, 0.34);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.banana-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(242, 182, 0, 0.42);
+}
+
+.error-text {
+  margin-top: 10px;
+  min-height: 20px;
+  color: var(--danger);
+  font-size: 0.88rem;
+}
+
+.app-view {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+}
+
+.sidebar {
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  background: linear-gradient(180deg, #12100f 0%, #23201d 100%);
+  color: #f7f1de;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.brand-box h2 {
+  margin: 6px 0 10px;
+  color: #fff3bd;
+  font-family: 'Noto Sans KR', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.brand-mini {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #9dddcf;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.chip-dark {
+  background: #191919;
+  color: #fff;
+}
+
+.menu-list {
+  display: grid;
+  gap: 8px;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+}
+
+.menu-item {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f5efdc;
+  border-radius: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: 0.16s ease;
+}
+
+.menu-item small {
+  display: block;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.menu-item.active {
+  background: linear-gradient(120deg, rgba(255, 213, 74, 0.24), rgba(47, 210, 170, 0.2));
+  border-color: rgba(255, 213, 74, 0.36);
+  transform: translateX(2px);
+}
+
+.ghost-btn {
+  margin-top: auto;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: transparent;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.workspace {
+  padding: 22px;
+}
+
+.workspace-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.workspace-head h3 {
+  margin: 8px 0 0;
+  font-size: 1.6rem;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+.head-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.mini-btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.content {
+  display: grid;
+  gap: 14px;
+}
+
+.panel {
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  animation: rise 0.36s ease;
+}
+
+.panel h4 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.grid-2,
+.grid-3,
+.grid-4 {
+  display: grid;
+  gap: 10px;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kpi {
+  border-radius: 14px;
+  padding: 12px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 237, 175, 0.72));
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.kpi strong {
+  display: block;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 1.4rem;
+  margin-top: 2px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.badge.ok {
+  background: rgba(10, 143, 100, 0.16);
+  color: #0b7c59;
+}
+
+.badge.fail {
+  background: rgba(217, 71, 50, 0.15);
+  color: #aa2d1b;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+th,
+td {
+  padding: 10px;
+  border-bottom: 1px solid #ece3cc;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  color: #655f52;
+  letter-spacing: 0.05em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button.action,
+a.action {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: #171514;
+  color: #fff;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button.action.alt {
+  background: #fff;
+  color: #171514;
+  border: 1px solid #cfc8b4;
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.mono {
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  background: #181515;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  z-index: 10;
+}
+
+.reveal {
+  animation: rise 0.45s ease;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-view {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    max-height: 42vh;
+    overflow: auto;
+  }
+
+  .menu-list {
+    max-height: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .login-card {
+    padding: 22px;
+  }
+
+  .workspace {
+    padding: 14px;
+  }
+
+  .workspace-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .menu-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <div class="bg-layer"></div>
+
+    <main id="login-view" class="login-view">
+      <section class="login-card reveal">
+        <p class="eyebrow">국립중앙도서관 온라인메타 DB 구축 사업</p>
+        <h1>공정관리 시스템</h1>
+
+        <form id="login-form" class="stack">
+          <label>
+            <span>아이디</span>
+            <input id="username" required placeholder="아이디를 입력하세요" />
+          </label>
+          <label>
+            <span>비밀번호</span>
+            <input id="password" type="password" required placeholder="비밀번호를 입력하세요" />
+          </label>
+
+          <fieldset class="role-switch">
+            <legend>역할 선택</legend>
+            <label><input type="radio" name="role" value="builder" checked /> 작업자</label>
+            <label><input type="radio" name="role" value="manager" /> 관리자</label>
+          </fieldset>
+
+          <button class="banana-btn" type="submit">로그인</button>
+        </form>
+
+        <p id="login-error" class="error-text"></p>
+      </section>
+    </main>
+
+    <main id="app-view" class="app-view hidden">
+      <aside class="sidebar">
+        <div class="brand-box">
+          <p class="brand-mini">NLM ONLINE META</p>
+          <h2>Process Control</h2>
+          <p id="session-role" class="chip"></p>
+        </div>
+        <nav id="menu-list" class="menu-list"></nav>
+        <button id="logout-btn" class="ghost-btn">로그아웃</button>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-head">
+          <div>
+            <p id="screen-id" class="chip chip-dark"></p>
+            <h3 id="screen-title">대시보드</h3>
+          </div>
+          <div class="head-meta">
+            <span id="user-name"></span>
+            <button id="refresh-btn" class="mini-btn">새로고침</button>
+          </div>
+        </header>
+
+        <section id="content" class="content"></section>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+(function initStandaloneMock() {
+  if (window.location.protocol !== 'file:' || typeof window.fetch !== 'function') {
+    return;
+  }
+
+  const STORAGE_KEY = 'online_meta_pms_standalone_v2';
+  const TEMPLATE_CSV = '\ufeffid,title,type,channel,identifier,identifierType,dueDate\nM-20260420-001,샘플자료,단행본,납품,9791199999999,ISBN,2026-05-10\n';
+  const referenceCodes = {
+    language: [
+      { code: 'kor', label: '한국어' },
+      { code: 'eng', label: '영어' },
+      { code: 'jpn', label: '일본어' },
+      { code: 'chi', label: '중국어' },
+    ],
+    roleTerm: [
+      { code: 'aut', label: '저자' },
+      { code: 'edt', label: '편집자' },
+      { code: 'trl', label: '번역자' },
+    ],
+    resourceType: [
+      { code: 'txt', label: '텍스트' },
+      { code: 'snd', label: '음성' },
+      { code: 'img', label: '이미지' },
+    ],
+    mediaType: [
+      { code: 'n', label: '무매체' },
+      { code: 'c', label: '컴퓨터' },
+      { code: 'h', label: '마이크로폼' },
+    ],
+    country: [
+      { code: 'ko', label: '대한민국' },
+      { code: 'us', label: '미국' },
+      { code: 'jp', label: '일본' },
+    ],
+  };
+  const kdcCodes = [
+    { code: '004', keyword: '컴퓨터과학' },
+    { code: '005', keyword: '프로그래밍' },
+    { code: '029', keyword: '문헌정보학' },
+    { code: '340', keyword: '법학' },
+    { code: '410', keyword: '수학' },
+    { code: '510', keyword: '의학' },
+    { code: '813', keyword: '한국소설' },
+    { code: '981', keyword: '한국지리' },
+  ];
+
+  function toYmd(date) {
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  function toTimestamp(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    return `${y}-${m}-${d} ${hh}:${mm}`;
+  }
+
+  function plusDays(base, days) {
+    const next = new Date(base);
+    next.setDate(next.getDate() + days);
+    return next;
+  }
+
+  function createSeedData() {
+    const now = new Date();
+    const created = toYmd(now);
+    return {
+      users: [
+        { id: 1, username: 'manager01', name: '관리자', role: 'manager', password: 'manager123!', is_active: 1 },
+        { id: 2, username: 'user01', name: '작업자A', role: 'builder', password: 'user123!', is_active: 1 },
+        { id: 3, username: 'user02', name: '작업자B', role: 'builder', password: 'user123!', is_active: 1 },
+      ],
+      sessionUserId: null,
+      materials: [
+        {
+          id: 'M-20260420-001',
+          title: '한국고전문학 총서 1',
+          type: '단행본',
+          channel: '납품',
+          identifier: '9791199999999',
+          identifierType: 'ISBN',
+          status: '배분대기',
+          due_date: toYmd(plusDays(now, 7)),
+          assigned_user_id: null,
+          completed_at: null,
+          created_at: created,
+        },
+        {
+          id: 'M-20260420-002',
+          title: '디지털 아카이브 구축론',
+          type: '학술',
+          channel: '전자입수',
+          identifier: '9788999999990',
+          identifierType: 'ISBN',
+          status: '배분완료',
+          due_date: toYmd(plusDays(now, 2)),
+          assigned_user_id: 2,
+          completed_at: null,
+          created_at: created,
+        },
+        {
+          id: 'M-20260420-003',
+          title: '국가정책연구 연감',
+          type: '정기간행',
+          channel: '수집',
+          identifier: '1225-8888',
+          identifierType: 'ISSN',
+          status: '형식점검중',
+          due_date: toYmd(plusDays(now, 1)),
+          assigned_user_id: 3,
+          completed_at: toTimestamp(plusDays(now, -1)),
+          created_at: created,
+        },
+        {
+          id: 'M-20260420-004',
+          title: '한국현대소설 선집',
+          type: '단행본',
+          channel: '납품',
+          identifier: '9791188888888',
+          identifierType: 'ISBN',
+          status: '납품완료',
+          due_date: toYmd(plusDays(now, -1)),
+          assigned_user_id: 2,
+          completed_at: toTimestamp(plusDays(now, -2)),
+          created_at: toYmd(plusDays(now, -30)),
+        },
+      ],
+      alerts: [
+        { message: 'M-20260420-003 형식점검 진행 중', created_at: toTimestamp(now) },
+        { message: 'M-20260420-002 마감 임박(D-2)', created_at: toTimestamp(plusDays(now, -1)) },
+      ],
+      qualityInspections: [
+        {
+          batch_id: 'Q-20260418-001',
+          inspection_type: '전수점검',
+          total: 120,
+          error_count: 0,
+          error_rate: '0.00',
+          result: '합격',
+          inspected_at: toTimestamp(plusDays(now, -2)),
+        },
+      ],
+      formatInspectionReports: {},
+    };
+  }
+
+  function loadDb() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return createSeedData();
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.users) || !Array.isArray(parsed.materials)) {
+        return createSeedData();
+      }
+      parsed.alerts = Array.isArray(parsed.alerts) ? parsed.alerts : [];
+      parsed.qualityInspections = Array.isArray(parsed.qualityInspections) ? parsed.qualityInspections : [];
+      parsed.formatInspectionReports =
+        parsed.formatInspectionReports && typeof parsed.formatInspectionReports === 'object'
+          ? parsed.formatInspectionReports
+          : {};
+      return parsed;
+    } catch (_error) {
+      return createSeedData();
+    }
+  }
+
+  let db = loadDb();
+
+  function saveDb() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  }
+
+  function jsonResponse(payload, status = 200) {
+    return new Response(JSON.stringify(payload), {
+      status,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+    });
+  }
+
+  function errorResponse(message, status = 400) {
+    return jsonResponse({ message }, status);
+  }
+
+  function toPublicUser(user) {
+    return {
+      id: user.id,
+      username: user.username,
+      name: user.name,
+      role: user.role,
+    };
+  }
+
+  function getSessionUser() {
+    return db.users.find((user) => user.id === db.sessionUserId && Number(user.is_active) === 1) || null;
+  }
+
+  function getWorkerUsers() {
+    return db.users.filter((user) => user.role === 'builder' && Number(user.is_active) === 1);
+  }
+
+  function createDownloadUrl(fileName, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    return { fileName, url };
+  }
+
+  function forceDownload(fileName, content, mimeType) {
+    const download = createDownloadUrl(fileName, content, mimeType);
+    const anchor = document.createElement('a');
+    anchor.href = download.url;
+    anchor.download = download.fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(download.url), 1000);
+  }
+
+  function randomPassword() {
+    return `tmp${Math.random().toString(36).slice(2, 10)}!`;
+  }
+
+  function nextId(prefix) {
+    return `${prefix}-${Date.now().toString().slice(-8)}`;
+  }
+
+  function parsePathParams(pattern, path) {
+    const match = path.match(pattern);
+    return match ? match.slice(1) : null;
+  }
+
+  async function parseBody(init) {
+    const body = init && Object.prototype.hasOwnProperty.call(init, 'body') ? init.body : null;
+    if (!body) {
+      return {};
+    }
+    if (typeof body === 'string') {
+      try {
+        return JSON.parse(body);
+      } catch (_error) {
+        return {};
+      }
+    }
+    if (body instanceof FormData) {
+      const payload = {};
+      body.forEach((value, key) => {
+        payload[key] = value;
+      });
+      return payload;
+    }
+    return {};
+  }
+
+  function ensureManager() {
+    const user = getSessionUser();
+    if (!user) {
+      return { error: errorResponse('로그인이 필요합니다.', 401) };
+    }
+    if (user.role !== 'manager') {
+      return { error: errorResponse('관리자 권한이 필요합니다.', 403) };
+    }
+    return { user };
+  }
+
+  function ensureBuilder() {
+    const user = getSessionUser();
+    if (!user) {
+      return { error: errorResponse('로그인이 필요합니다.', 401) };
+    }
+    if (user.role !== 'builder') {
+      return { error: errorResponse('작업자 권한이 필요합니다.', 403) };
+    }
+    return { user };
+  }
+
+  function exposeMaterial(material) {
+    return {
+      id: material.id,
+      title: material.title,
+      type: material.type,
+      channel: material.channel,
+      identifier: material.identifier,
+      identifierType: material.identifierType || 'ISBN',
+      status: material.status,
+      due_date: material.due_date || '',
+    };
+  }
+
+  function updateDashboardAlert(message) {
+    db.alerts.unshift({ message, created_at: toTimestamp(new Date()) });
+    db.alerts = db.alerts.slice(0, 20);
+  }
+
+  function buildFormatInspectionResult(sourceLabel) {
+    const sample = db.materials.slice(0, 10);
+    const rows = sample.map((material, index) => {
+      const errors = [];
+      if (index % 3 === 0) {
+        errors.push({
+          ruleId: 'R001',
+          field: 'identifier',
+          message: '식별기호 형식 확인 필요',
+        });
+      }
+      if (index % 5 === 0) {
+        errors.push({
+          ruleId: 'R014',
+          field: 'title',
+          message: '제목 표기 통일 필요',
+        });
+      }
+      return {
+        materialId: material.id,
+        isValid: errors.length === 0,
+        errors,
+      };
+    });
+    const total = rows.length;
+    const errorCount = rows.filter((row) => !row.isValid).length;
+    const errorRate = total > 0 ? ((errorCount / total) * 100).toFixed(2) : '0.00';
+    const result = Number(errorRate) <= 0.1 ? '합격' : '불합격';
+    const inspectionId = nextId('INSP');
+    db.formatInspectionReports[inspectionId] = { rows, sourceLabel, created_at: toTimestamp(new Date()) };
+    saveDb();
+    return {
+      inspectionId,
+      total,
+      errorCount,
+      errorRate,
+      result,
+      rows,
+    };
+  }
+
+  function groupedStatsByKey(rows, keyName, outputKey) {
+    const counter = {};
+    rows.forEach((row) => {
+      const key = row[keyName] || '미지정';
+      counter[key] = (counter[key] || 0) + 1;
+    });
+    return Object.entries(counter)
+      .map(([key, count]) => ({ [outputKey]: key, count }))
+      .sort((a, b) => b.count - a.count);
+  }
+
+  function getMonthlyStats() {
+    const counter = {};
+    db.materials.forEach((material) => {
+      const ym = (material.created_at || toYmd(new Date())).slice(0, 7);
+      counter[ym] = (counter[ym] || 0) + 1;
+    });
+    return Object.entries(counter)
+      .map(([ym, count]) => ({ ym, count }))
+      .sort((a, b) => a.ym.localeCompare(b.ym));
+  }
+
+  function serializeInspectionCsv(report) {
+    const lines = ['materialId,isValid,errorCount,errors'];
+    report.rows.forEach((row) => {
+      const errors = row.errors.map((error) => `[${error.ruleId}] ${error.field}:${error.message}`).join(' / ');
+      lines.push(
+        `${row.materialId},${row.isValid ? '정상' : '오류'},${row.errors.length},"${errors.replace(/"/g, '""')}"`
+      );
+    });
+    return `\ufeff${lines.join('\n')}\n`;
+  }
+
+  async function handleApi(pathname, searchParams, method, init) {
+    const body = await parseBody(init);
+
+    if (pathname === '/api/auth/me' && method === 'GET') {
+      const user = getSessionUser();
+      if (!user) {
+        return errorResponse('로그인이 필요합니다.', 401);
+      }
+      return jsonResponse({ user: toPublicUser(user) });
+    }
+
+    if (pathname === '/api/auth/login' && method === 'POST') {
+      const username = String(body.username || '').trim();
+      const password = String(body.password || '');
+      const role = String(body.role || '').trim();
+      const user = db.users.find(
+        (row) => row.username === username && row.password === password && Number(row.is_active) === 1
+      );
+      if (!user) {
+        return errorResponse('아이디 또는 비밀번호가 올바르지 않습니다.', 401);
+      }
+      if (role && user.role !== role) {
+        return errorResponse('선택한 역할과 계정 역할이 일치하지 않습니다.', 403);
+      }
+      db.sessionUserId = user.id;
+      updateDashboardAlert(`${user.name} 로그인`);
+      saveDb();
+      return jsonResponse({ user: toPublicUser(user) });
+    }
+
+    if (pathname === '/api/auth/logout' && method === 'POST') {
+      db.sessionUserId = null;
+      saveDb();
+      return jsonResponse({ success: true });
+    }
+
+    if (pathname === '/api/worker/tasks' && method === 'GET') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const tasks = db.materials
+        .filter((material) => Number(material.assigned_user_id) === Number(auth.user.id))
+        .map((material) => ({
+          id: material.id,
+          title: material.title,
+          type: material.type,
+          status: material.status,
+          due_date: material.due_date || '',
+          completed_at: material.completed_at || null,
+        }));
+      const completed = tasks.filter((task) => !!task.completed_at).length;
+      return jsonResponse({
+        stats: {
+          total: tasks.length,
+          completed,
+          remaining: Math.max(0, tasks.length - completed),
+        },
+        tasks,
+      });
+    }
+
+    const completeMatch = parsePathParams(/^\/api\/worker\/tasks\/([^/]+)\/complete$/, pathname);
+    if (completeMatch && method === 'POST') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const materialId = completeMatch[0];
+      const checklist = body.checklist || {};
+      const required = ['bibliography', 'authorPublish', 'subjectClass', 'sourceFile'];
+      const allChecked = required.every((key) => checklist[key]);
+      if (!allChecked) {
+        return errorResponse('체크리스트 4개 항목을 모두 선택하세요.', 400);
+      }
+
+      const target = db.materials.find(
+        (material) => material.id === materialId && Number(material.assigned_user_id) === Number(auth.user.id)
+      );
+      if (!target) {
+        return errorResponse('대상 작업을 찾을 수 없습니다.', 404);
+      }
+      target.completed_at = toTimestamp(new Date());
+      target.status = '형식점검중';
+      updateDashboardAlert(`${materialId} 완료 체크 처리`);
+      saveDb();
+      return jsonResponse({ success: true });
+    }
+
+    if (pathname === '/api/worker/quick-check' && method === 'POST') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const field = String(body.field || '');
+      const value = String(body.value || '').trim();
+      let valid = true;
+      let message = '';
+      let suggestion = '';
+      if (field === 'dateIssued' && !/^\d{8}$/.test(value)) {
+        valid = false;
+        message = '발행일은 YYYYMMDD 8자리 형식이어야 합니다.';
+        suggestion = '예: 20260420';
+      } else if (field === 'languageTerm' && !/^[a-z]{3}$/i.test(value)) {
+        valid = false;
+        message = '언어코드는 3자리 알파벳이어야 합니다.';
+        suggestion = '예: kor';
+      } else if (field === 'identifier' && !/^(\d{8}|\d{13})$/.test(value.replace(/[-\s]/g, ''))) {
+        valid = false;
+        message = '식별기호(ISBN/ISSN) 형식이 올바르지 않습니다.';
+        suggestion = 'ISBN 13자리 또는 ISSN 8자리';
+      } else if ((field === 'title' || field === 'namePart') && value.length < 2) {
+        valid = false;
+        message = '값이 너무 짧습니다.';
+        suggestion = '2자 이상 입력하세요.';
+      }
+      return jsonResponse({ result: { valid, message, suggestion } });
+    }
+
+    if (pathname === '/api/worker/context-review' && method === 'POST') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const text = String(body.text || '');
+      const result = {
+        length: text.length,
+        sentenceCount: text.split(/[.!?。！？]/).filter((row) => row.trim()).length,
+        hasDoubleSpace: /\s{2,}/.test(text),
+        hasLineBreak: /\n/.test(text),
+        warning: text.length > 400 ? '길이가 길어 핵심문구 요약 권장' : '',
+      };
+      return jsonResponse({ result });
+    }
+
+    if (pathname === '/api/worker/bibliography' && method === 'POST') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const identifier = String(body.identifier || '').trim();
+      return jsonResponse({
+        source: 'standalone-sample',
+        identifier,
+        title: identifier ? `샘플서지(${identifier})` : '샘플서지',
+        authors: ['국립중앙도서관'],
+        publisher: '데이터클립',
+        publishYear: '2026',
+        subject: ['온라인메타', '공정관리'],
+      });
+    }
+
+    if (pathname === '/api/worker/reference-codes' && method === 'GET') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const category = String(searchParams.get('category') || 'language');
+      const query = String(searchParams.get('query') || '')
+        .trim()
+        .toLowerCase();
+      const items = (referenceCodes[category] || []).filter((item) => {
+        if (!query) {
+          return true;
+        }
+        return item.code.toLowerCase().includes(query) || item.label.toLowerCase().includes(query);
+      });
+      return jsonResponse({ items });
+    }
+
+    if (pathname === '/api/worker/kdc-search' && method === 'GET') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const query = String(searchParams.get('query') || '')
+        .trim()
+        .toLowerCase();
+      const items = kdcCodes.filter((item) => {
+        if (!query) {
+          return true;
+        }
+        return item.code.toLowerCase().includes(query) || item.keyword.toLowerCase().includes(query);
+      });
+      return jsonResponse({ items });
+    }
+
+    if (pathname === '/api/worker/case-transform' && method === 'POST') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const text = String(body.text || '');
+      const title = text.replace(/\w\S*/g, (token) => token.charAt(0).toUpperCase() + token.slice(1).toLowerCase());
+      const sentence = text.length ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase() : '';
+      return jsonResponse({
+        result: {
+          original: text,
+          upper: text.toUpperCase(),
+          lower: text.toLowerCase(),
+          title,
+          sentence,
+        },
+      });
+    }
+
+    if (pathname === '/api/worker/spacing-check' && method === 'POST') {
+      const auth = ensureBuilder();
+      if (auth.error) {
+        return auth.error;
+      }
+      const text = String(body.text || '');
+      const positions = [];
+      const regex = / {2,}/g;
+      let match = regex.exec(text);
+      while (match) {
+        positions.push({ index: match.index, length: match[0].length });
+        match = regex.exec(text);
+      }
+      return jsonResponse({
+        result: {
+          issueCount: positions.length,
+          positions,
+          normalized: text.replace(/ {2,}/g, ' '),
+        },
+      });
+    }
+
+    if (pathname === '/api/manager/dashboard' && method === 'GET') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const total = db.materials.length;
+      const inProgress = db.materials.filter((row) => ['배분완료', '구축중'].includes(row.status)).length;
+      const formatCheck = db.materials.filter((row) => ['형식점검중', '형식점검완료'].includes(row.status)).length;
+      const delivered = db.materials.filter((row) => row.status === '납품완료').length;
+      const tomorrow = toYmd(plusDays(new Date(), 1));
+      const deadlineWarning = db.materials.filter(
+        (row) => row.due_date && row.due_date <= tomorrow && row.status !== '납품완료'
+      ).length;
+      const byStage = groupedStatsByKey(db.materials, 'status', 'status');
+      const workerProgress = getWorkerUsers().map((worker) => {
+        const assigned = db.materials.filter((row) => Number(row.assigned_user_id) === Number(worker.id));
+        const completed = assigned.filter((row) => !!row.completed_at).length;
+        return {
+          name: worker.name,
+          assigned_count: assigned.length,
+          completed_count: completed,
+        };
+      });
+      return jsonResponse({
+        summary: { total, inProgress, formatCheck, delivered },
+        deadlineWarning,
+        byStage,
+        workerProgress,
+        alerts: db.alerts.slice(0, 8),
+      });
+    }
+
+    if (pathname === '/api/manager/materials' && method === 'GET') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const status = searchParams.get('status');
+      const materials = db.materials
+        .filter((row) => (!status ? true : row.status === status))
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map(exposeMaterial);
+      return jsonResponse({ materials });
+    }
+
+    if (pathname === '/api/manager/materials' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const id = String(body.id || '').trim();
+      const title = String(body.title || '').trim();
+      const type = String(body.type || '').trim();
+      const channel = String(body.channel || '').trim();
+      const identifier = String(body.identifier || '').trim();
+      if (!id || !title || !type || !channel || !identifier) {
+        return errorResponse('필수 항목을 모두 입력하세요.', 400);
+      }
+      if (db.materials.some((row) => row.id === id)) {
+        return errorResponse('동일한 자료 ID가 이미 존재합니다.', 409);
+      }
+      db.materials.push({
+        id,
+        title,
+        type,
+        channel,
+        identifier,
+        identifierType: String(body.identifierType || 'ISBN'),
+        status: '배분대기',
+        due_date: String(body.dueDate || '').trim(),
+        assigned_user_id: null,
+        completed_at: null,
+        created_at: toYmd(new Date()),
+      });
+      updateDashboardAlert(`${id} 신규 등록`);
+      saveDb();
+      return jsonResponse({ success: true });
+    }
+
+    if (pathname === '/api/manager/materials/upload' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const now = new Date();
+      const inserted = [];
+      for (let index = 0; index < 3; index += 1) {
+        const id = `M-${toYmd(now).replace(/-/g, '')}-${String(index + 10)}`;
+        if (!db.materials.some((row) => row.id === id)) {
+          const row = {
+            id,
+            title: `엑셀업로드 샘플 ${index + 1}`,
+            type: index % 2 === 0 ? '단행본' : '학술',
+            channel: '엑셀업로드',
+            identifier: `97911${Math.floor(Math.random() * 100000000).toString().padStart(8, '0')}`,
+            identifierType: 'ISBN',
+            status: '배분대기',
+            due_date: toYmd(plusDays(now, 5 + index)),
+            assigned_user_id: null,
+            completed_at: null,
+            created_at: toYmd(now),
+          };
+          db.materials.push(row);
+          inserted.push(row);
+        }
+      }
+      updateDashboardAlert(`엑셀 업로드 등록 ${inserted.length}건`);
+      saveDb();
+      return jsonResponse({
+        total: 4,
+        insertedCount: inserted.length,
+        failedCount: 1,
+        failures: [
+          {
+            rowNumber: 4,
+            id: '',
+            reasons: ['identifier 값 누락'],
+          },
+        ],
+      });
+    }
+
+    if (pathname === '/api/manager/materials/duplicate-check' && method === 'GET') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const identifier = String(searchParams.get('identifier') || '').trim();
+      const duplicate = db.materials.find((row) => row.identifier === identifier);
+      return jsonResponse({
+        isDuplicate: !!duplicate,
+        duplicate: duplicate ? { id: duplicate.id, title: duplicate.title } : null,
+      });
+    }
+
+    if (pathname === '/api/manager/workers' && method === 'GET') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      return jsonResponse({
+        workers: getWorkerUsers().map((worker) => ({ id: worker.id, name: worker.name })),
+      });
+    }
+
+    if (pathname === '/api/manager/materials/bulk-assign' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const userId = Number(body.userId);
+      const dueDate = String(body.dueDate || '').trim();
+      const materialIds = Array.isArray(body.materialIds) ? body.materialIds : [];
+      let count = 0;
+      db.materials.forEach((material) => {
+        if (materialIds.includes(material.id)) {
+          material.assigned_user_id = userId;
+          material.due_date = dueDate || material.due_date;
+          material.status = '배분완료';
+          count += 1;
+        }
+      });
+      updateDashboardAlert(`일괄 배분 ${count}건`);
+      saveDb();
+      return jsonResponse({ assignedCount: count });
+    }
+
+    const assignMatch = parsePathParams(/^\/api\/manager\/materials\/([^/]+)\/assign$/, pathname);
+    if (assignMatch && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const materialId = assignMatch[0];
+      const target = db.materials.find((row) => row.id === materialId);
+      if (!target) {
+        return errorResponse('자료를 찾을 수 없습니다.', 404);
+      }
+      target.assigned_user_id = Number(body.userId || 0) || null;
+      target.due_date = String(body.dueDate || '').trim() || target.due_date;
+      target.status = '배분완료';
+      updateDashboardAlert(`${materialId} 배분`);
+      saveDb();
+      return jsonResponse({ success: true });
+    }
+
+    if (pathname === '/api/manager/quality' && method === 'GET') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      return jsonResponse({
+        inspections: db.qualityInspections.slice().sort((a, b) => b.inspected_at.localeCompare(a.inspected_at)),
+      });
+    }
+
+    if (pathname === '/api/manager/quality/run' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const total = Number(body.total || 0);
+      const errorCount = Number(body.errorCount || 0);
+      const errorRate = total > 0 ? ((errorCount / total) * 100).toFixed(2) : '0.00';
+      const result = Number(errorRate) <= 0.1 ? '합격' : '불합격';
+      const batchId = String(body.batchId || '').trim() || nextId('Q');
+      db.qualityInspections.unshift({
+        batch_id: batchId,
+        inspection_type: String(body.type || '전수점검'),
+        total,
+        error_count: errorCount,
+        error_rate: errorRate,
+        result,
+        inspected_at: toTimestamp(new Date()),
+      });
+      db.qualityInspections = db.qualityInspections.slice(0, 100);
+      updateDashboardAlert(`${batchId} 품질점검 ${result}`);
+      saveDb();
+      return jsonResponse({ batchId, result, errorRate });
+    }
+
+    if (pathname === '/api/manager/delivery/check' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const url = String(body.url || '').trim();
+      const urlOk = /^https?:\/\//i.test(url);
+      const fileOk = !!body.file;
+      const coverOk = !!body.coverImage;
+      const status = urlOk && fileOk && coverOk ? '통과' : '보완필요';
+      return jsonResponse({
+        status,
+        materialId: String(body.materialId || ''),
+        checks: {
+          url: { ok: urlOk, message: urlOk ? '접속 가능' : 'URL 형식 확인 필요' },
+          fileHash: {
+            ok: fileOk,
+            sha256: fileOk ? `mock-${Math.random().toString(16).slice(2, 18)}` : null,
+          },
+          coverImage: { ok: coverOk, resolution: coverOk ? '1200x1600' : '없음' },
+        },
+      });
+    }
+
+    if (pathname === '/api/manager/stats' && method === 'GET') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      return jsonResponse({
+        typeStats: groupedStatsByKey(db.materials, 'type', 'type'),
+        statusStats: groupedStatsByKey(db.materials, 'status', 'status'),
+        monthly: getMonthlyStats(),
+      });
+    }
+
+    if (pathname === '/api/manager/format-inspection/sample' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      return jsonResponse(buildFormatInspectionResult('sample'));
+    }
+
+    if (pathname === '/api/manager/format-inspection/upload' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      return jsonResponse(buildFormatInspectionResult('upload'));
+    }
+
+    if (pathname === '/api/manager/reports/generate' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const today = toYmd(new Date());
+      const summary = `생성일: ${today}\n총 자료 수: ${db.materials.length}\n`;
+      const files = [
+        createDownloadUrl(`A0100_점검내역서_${today}.txt`, summary + 'A0100 샘플 산출물\n', 'text/plain;charset=utf-8'),
+        createDownloadUrl(`A0200_품질점검내역서_${today}.txt`, summary + 'A0200 샘플 산출물\n', 'text/plain;charset=utf-8'),
+        createDownloadUrl(`A0300_연동점검내역서_${today}.txt`, summary + 'A0300 샘플 산출물\n', 'text/plain;charset=utf-8'),
+      ];
+      return jsonResponse({
+        files: files.map((file) => ({ name: file.fileName, downloadPath: file.url })),
+      });
+    }
+
+    if (pathname === '/api/manager/users' && method === 'GET') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const users = db.users.map((user) => ({
+        id: user.id,
+        username: user.username,
+        name: user.name,
+        role: user.role,
+        is_active: user.is_active,
+        assigned_count: db.materials.filter((material) => Number(material.assigned_user_id) === Number(user.id)).length,
+      }));
+      return jsonResponse({ users });
+    }
+
+    if (pathname === '/api/manager/users' && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const username = String(body.username || '').trim();
+      const name = String(body.name || '').trim();
+      const role = String(body.role || 'builder').trim();
+      if (!/^[a-z0-9]{4,30}$/i.test(username)) {
+        return errorResponse('아이디는 영문/숫자 4~30자여야 합니다.', 400);
+      }
+      if (!name) {
+        return errorResponse('이름을 입력하세요.', 400);
+      }
+      if (!['builder', 'manager'].includes(role)) {
+        return errorResponse('역할 값이 올바르지 않습니다.', 400);
+      }
+      if (db.users.some((user) => user.username === username)) {
+        return errorResponse('이미 존재하는 아이디입니다.', 409);
+      }
+      const providedPassword = String(body.password || '').trim();
+      const issuedPassword = providedPassword ? null : randomPassword();
+      const password = providedPassword || issuedPassword;
+      const nextUserId = db.users.length ? Math.max(...db.users.map((user) => Number(user.id))) + 1 : 1;
+      const user = {
+        id: nextUserId,
+        username,
+        name,
+        role,
+        password,
+        is_active: 1,
+      };
+      db.users.push(user);
+      updateDashboardAlert(`${username} 계정 발급`);
+      saveDb();
+      return jsonResponse({
+        user: toPublicUser(user),
+        issuedPassword,
+      });
+    }
+
+    const userPatchMatch = parsePathParams(/^\/api\/manager\/users\/(\d+)$/, pathname);
+    if (userPatchMatch && method === 'PATCH') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const targetId = Number(userPatchMatch[0]);
+      const user = db.users.find((row) => Number(row.id) === targetId);
+      if (!user) {
+        return errorResponse('사용자를 찾을 수 없습니다.', 404);
+      }
+      const prevRole = user.role;
+      const prevActive = Number(user.is_active) === 1;
+      const nextRole = ['builder', 'manager'].includes(String(body.role || '').trim())
+        ? String(body.role || '').trim()
+        : user.role;
+      const nextActive = body.isActive === true || body.isActive === 'true' || body.isActive === 1;
+      user.name = String(body.name || user.name).trim() || user.name;
+      user.role = nextRole;
+      user.is_active = nextActive ? 1 : 0;
+
+      let releasedCount = 0;
+      if ((prevRole === 'builder' && nextRole !== 'builder') || (prevActive && !nextActive)) {
+        db.materials.forEach((material) => {
+          if (Number(material.assigned_user_id) === targetId && material.status !== '납품완료') {
+            material.assigned_user_id = null;
+            material.status = '배분대기';
+            releasedCount += 1;
+          }
+        });
+      }
+      updateDashboardAlert(`${user.username} 계정 정보 수정`);
+      saveDb();
+      return jsonResponse({ releasedCount });
+    }
+
+    const resetMatch = parsePathParams(/^\/api\/manager\/users\/(\d+)\/reset-password$/, pathname);
+    if (resetMatch && method === 'POST') {
+      const auth = ensureManager();
+      if (auth.error) {
+        return auth.error;
+      }
+      const targetId = Number(resetMatch[0]);
+      const user = db.users.find((row) => Number(row.id) === targetId);
+      if (!user) {
+        return errorResponse('사용자를 찾을 수 없습니다.', 404);
+      }
+      const provided = String(body.password || '').trim();
+      const issuedPassword = provided ? null : randomPassword();
+      user.password = provided || issuedPassword;
+      updateDashboardAlert(`${user.username} 비밀번호 재설정`);
+      saveDb();
+      return jsonResponse({
+        username: user.username,
+        issuedPassword,
+      });
+    }
+
+    return errorResponse(`지원하지 않는 요청입니다: ${method} ${pathname}`, 404);
+  }
+
+  const originalFetch = window.fetch.bind(window);
+
+  window.fetch = async function mockedFetch(input, init = {}) {
+    const rawUrl = typeof input === 'string' ? input : input && input.url ? input.url : '';
+    const method =
+      String(
+        (init && init.method) ||
+          (typeof input !== 'string' && input && input.method) ||
+          'GET'
+      ).toUpperCase();
+
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(rawUrl, 'http://local.mock');
+    } catch (_error) {
+      return originalFetch(input, init);
+    }
+
+    if (parsedUrl.pathname.startsWith('/api/')) {
+      try {
+        return await handleApi(parsedUrl.pathname, parsedUrl.searchParams, method, init);
+      } catch (error) {
+        return errorResponse(error instanceof Error ? error.message : '내부 오류', 500);
+      }
+    }
+
+    return originalFetch(input, init);
+  };
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const anchor = event.target.closest('a[href]');
+      if (!anchor) {
+        return;
+      }
+      const href = anchor.getAttribute('href') || '';
+      if (href === '/api/manager/materials/upload-template') {
+        event.preventDefault();
+        forceDownload('자료업로드_양식.csv', TEMPLATE_CSV, 'text/csv;charset=utf-8');
+        return;
+      }
+      if (href.startsWith('/api/manager/format-inspection/download/')) {
+        event.preventDefault();
+        const inspectionId = href.split('/').pop();
+        const report = db.formatInspectionReports[inspectionId];
+        if (!report) {
+          alert('점검 결과를 먼저 생성하세요.');
+          return;
+        }
+        const csv = serializeInspectionCsv(report);
+        forceDownload(`형식점검_오류목록_${inspectionId}.csv`, csv, 'text/csv;charset=utf-8');
+      }
+    },
+    true
+  );
+
+  window.__ONLINE_META_STANDALONE__ = true;
+})();
+
+</script>
+<script type="module">
+const state = {
+  user: null,
+  currentScreen: null,
+  lastInspectionId: null,
+  workers: [],
+};
+
+const loginView = document.getElementById('login-view');
+const appView = document.getElementById('app-view');
+const loginForm = document.getElementById('login-form');
+const loginError = document.getElementById('login-error');
+const menuList = document.getElementById('menu-list');
+const content = document.getElementById('content');
+const screenIdEl = document.getElementById('screen-id');
+const screenTitleEl = document.getElementById('screen-title');
+const userNameEl = document.getElementById('user-name');
+const roleEl = document.getElementById('session-role');
+const toastEl = document.getElementById('toast');
+
+const roleMenus = {
+  builder: [
+    { id: 'W-01', title: '내 작업 목록', render: renderW01 },
+    { id: 'W-02', title: '즉석 값 검사기', render: renderW02 },
+    { id: 'W-03', title: 'ISBN/ISSN 조회', render: renderW03 },
+    { id: 'W-04', title: '부호값 참조', render: renderW04 },
+    { id: 'W-05', title: 'KDC 분류 검색', render: renderW05 },
+    { id: 'W-06', title: '대소문자 변환기', render: renderW06 },
+    { id: 'W-07', title: '이중 띄어쓰기 검사', render: renderW07 },
+  ],
+  manager: [
+    { id: 'M-01', title: '대시보드', render: renderM01 },
+    { id: 'M-02', title: '자료 입수', render: renderM02 },
+    { id: 'M-03', title: '구축 배분/추적', render: renderM03 },
+    { id: 'M-04', title: '품질 점검', render: renderM04 },
+    { id: 'M-05', title: '납품 관리', render: renderM05 },
+    { id: 'M-06', title: '통계 현황', render: renderM06 },
+    { id: 'M-07', title: '구축데이터 형식점검', render: renderM07 },
+    { id: 'M-08', title: '산출물 자동 생성', render: renderM08 },
+    { id: 'M-09', title: '사용자 관리', render: renderM09 },
+  ],
+};
+
+function showToast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.remove('hidden');
+  setTimeout(() => toastEl.classList.add('hidden'), 2200);
+}
+
+async function api(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const isFormData = options.body instanceof FormData;
+  if (!isFormData && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const response = await fetch(path, {
+    credentials: 'include',
+    ...options,
+    headers,
+  });
+
+  if (!response.ok) {
+    let message = '요청 실패';
+    try {
+      const payload = await response.json();
+      message = payload.message || message;
+    } catch (_error) {
+      // noop
+    }
+    throw new Error(message);
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    return response.json();
+  }
+
+  return response.blob();
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function renderMenu() {
+  const menus = roleMenus[state.user.role] || [];
+  menuList.innerHTML = menus
+    .map(
+      (menu) => `
+      <button class="menu-item ${state.currentScreen?.id === menu.id ? 'active' : ''}" data-screen="${menu.id}">
+        ${menu.title}
+        <small>${menu.id}</small>
+      </button>
+    `
+    )
+    .join('');
+
+  menuList.querySelectorAll('.menu-item').forEach((button) => {
+    button.addEventListener('click', () => {
+      const screen = menus.find((item) => item.id === button.dataset.screen);
+      openScreen(screen);
+    });
+  });
+}
+
+async function openScreen(screen) {
+  if (!screen) {
+    return;
+  }
+
+  state.currentScreen = screen;
+  renderMenu();
+  screenIdEl.textContent = screen.id;
+  screenTitleEl.textContent = screen.title;
+  content.innerHTML = '<div class="panel">로딩중...</div>';
+
+  try {
+    await screen.render();
+  } catch (error) {
+    content.innerHTML = `<div class="panel"><p class="error-text">${escapeHtml(error.message)}</p></div>`;
+  }
+}
+
+function setLoggedIn(user) {
+  state.user = user;
+  userNameEl.textContent = `${user.name} (${user.username})`;
+  roleEl.textContent = user.role === 'manager' ? '관리자' : '작업자';
+
+  loginView.classList.add('hidden');
+  appView.classList.remove('hidden');
+
+  const firstScreen = roleMenus[user.role]?.[0];
+  openScreen(firstScreen);
+}
+
+function setLoggedOut() {
+  state.user = null;
+  state.currentScreen = null;
+  loginView.classList.remove('hidden');
+  appView.classList.add('hidden');
+}
+
+async function checkSession() {
+  try {
+    const data = await api('/api/auth/me');
+    setLoggedIn(data.user);
+  } catch (_error) {
+    setLoggedOut();
+  }
+}
+
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  loginError.textContent = '';
+
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const role = document.querySelector('input[name="role"]:checked')?.value;
+
+  try {
+    const result = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password, role }),
+    });
+    setLoggedIn(result.user);
+  } catch (error) {
+    loginError.textContent = error.message;
+  }
+});
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  try {
+    await api('/api/auth/logout', { method: 'POST' });
+    setLoggedOut();
+    showToast('로그아웃되었습니다.');
+  } catch (error) {
+    showToast(error.message);
+  }
+});
+
+document.getElementById('refresh-btn').addEventListener('click', () => {
+  openScreen(state.currentScreen);
+});
+
+function createTaskRows(tasks) {
+  if (!tasks.length) {
+    return '<tr><td colspan="6">배정된 작업이 없습니다.</td></tr>';
+  }
+
+  return tasks
+    .map(
+      (task) => `
+      <tr>
+        <td>${escapeHtml(task.id)}</td>
+        <td>${escapeHtml(task.title)}</td>
+        <td>${escapeHtml(task.type)}</td>
+        <td>${escapeHtml(task.status)}</td>
+        <td>${escapeHtml(task.due_date || '-')}</td>
+        <td>
+          ${
+            task.completed_at
+              ? '<span class="badge ok">완료</span>'
+              : `<button class="action" data-complete="${escapeHtml(task.id)}">완료 체크</button>`
+          }
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+async function renderW01() {
+  const data = await api('/api/worker/tasks');
+
+  content.innerHTML = `
+    <div class="panel grid-3">
+      <div class="kpi"><span>배정 전체</span><strong>${data.stats.total}</strong></div>
+      <div class="kpi"><span>완료</span><strong>${data.stats.completed}</strong></div>
+      <div class="kpi"><span>남은 건수</span><strong>${data.stats.remaining}</strong></div>
+    </div>
+
+    <div class="panel">
+      <h4>작업 목록</h4>
+      <p>완료 체크 시 필수 체크리스트 4항목을 모두 확인해야 합니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>제목</th><th>유형</th><th>상태</th><th>마감일</th><th>액션</th></tr>
+          </thead>
+          <tbody>${createTaskRows(data.tasks)}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="completion-modal">
+      <h4 id="completion-title">완료 체크리스트</h4>
+      <div class="stack">
+        <label><input type="checkbox" id="chk-bibliography" /> 서지사항 검토 완료</label>
+        <label><input type="checkbox" id="chk-authorPublish" /> 저자/발행 정보 검토 완료</label>
+        <label><input type="checkbox" id="chk-subjectClass" /> 주제명/분류 검토 완료</label>
+        <label><input type="checkbox" id="chk-sourceFile" /> 원문파일/부속자료 검토 완료</label>
+      </div>
+      <div class="actions" style="margin-top: 12px;">
+        <button class="action" id="confirm-complete">완료 처리</button>
+        <button class="action alt" id="cancel-complete">취소</button>
+      </div>
+    </div>
+  `;
+
+  let targetMaterialId = null;
+
+  content.querySelectorAll('[data-complete]').forEach((button) => {
+    button.addEventListener('click', () => {
+      targetMaterialId = button.dataset.complete;
+      document.getElementById('completion-title').textContent = `${targetMaterialId} 완료 체크리스트`;
+      document.getElementById('completion-modal').classList.remove('hidden');
+    });
+  });
+
+  document.getElementById('cancel-complete').addEventListener('click', () => {
+    document.getElementById('completion-modal').classList.add('hidden');
+  });
+
+  document.getElementById('confirm-complete').addEventListener('click', async () => {
+    if (!targetMaterialId) {
+      return;
+    }
+
+    const checklist = {
+      bibliography: document.getElementById('chk-bibliography').checked,
+      authorPublish: document.getElementById('chk-authorPublish').checked,
+      subjectClass: document.getElementById('chk-subjectClass').checked,
+      sourceFile: document.getElementById('chk-sourceFile').checked,
+    };
+
+    await api(`/api/worker/tasks/${targetMaterialId}/complete`, {
+      method: 'POST',
+      body: JSON.stringify({ checklist }),
+    });
+
+    showToast('완료 체크 처리되었습니다.');
+    openScreen(state.currentScreen);
+  });
+}
+
+async function renderW02() {
+  content.innerHTML = `
+    <div class="panel grid-2">
+      <div>
+        <h4>필드 단건 검사</h4>
+        <label>검사 항목</label>
+        <select id="quick-field">
+          <option value="dateIssued">발행일(dateIssued)</option>
+          <option value="languageTerm">언어코드(languageTerm)</option>
+          <option value="isbn13">ISBN-13</option>
+          <option value="issn">ISSN</option>
+          <option value="kdc">KDC</option>
+          <option value="title">표제(title)</option>
+          <option value="note">주기사항(note)</option>
+        </select>
+        <label>값</label>
+        <input id="quick-value" placeholder="검사할 값을 입력" />
+        <div class="actions" style="margin-top: 10px;">
+          <button class="action" id="quick-run">검사 실행</button>
+        </div>
+        <p id="quick-result" class="mono"></p>
+      </div>
+      <div>
+        <h4>문맥 오탈자 점검 (키 미설정 시 로컬 모드)</h4>
+        <textarea id="ctx-text" placeholder="초록/목차 텍스트를 입력하세요."></textarea>
+        <div class="actions" style="margin-top: 10px;">
+          <button class="action" id="ctx-run">문맥 검사</button>
+        </div>
+        <pre id="ctx-result" class="mono" style="white-space: pre-wrap;"></pre>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('quick-run').addEventListener('click', async () => {
+    const field = document.getElementById('quick-field').value;
+    const value = document.getElementById('quick-value').value;
+    const data = await api('/api/worker/quick-check', {
+      method: 'POST',
+      body: JSON.stringify({ field, value }),
+    });
+
+    document.getElementById('quick-result').textContent = data.result.valid
+      ? '정상 데이터'
+      : `오류: ${data.result.message}${data.result.suggestion ? ` / 제안: ${data.result.suggestion}` : ''}`;
+  });
+
+  document.getElementById('ctx-run').addEventListener('click', async () => {
+    const text = document.getElementById('ctx-text').value;
+    const data = await api('/api/worker/context-review', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    });
+
+    document.getElementById('ctx-result').textContent = JSON.stringify(data.result, null, 2);
+  });
+}
+
+async function renderW03() {
+  content.innerHTML = `
+    <div class="panel">
+      <h4>ISBN/ISSN 조회</h4>
+      <p>현재는 로컬 샘플 기반 조회이며, 키 설정 시 외부 API로 자동 전환됩니다.</p>
+      <div class="grid-2">
+        <input id="bib-id" placeholder="ISBN 또는 ISSN 입력" />
+        <button class="action" id="bib-run">조회</button>
+      </div>
+      <pre id="bib-result" class="mono" style="margin-top: 12px; white-space: pre-wrap;"></pre>
+    </div>
+  `;
+
+  document.getElementById('bib-run').addEventListener('click', async () => {
+    const identifier = document.getElementById('bib-id').value;
+    const data = await api('/api/worker/bibliography', {
+      method: 'POST',
+      body: JSON.stringify({ identifier }),
+    });
+
+    document.getElementById('bib-result').textContent = JSON.stringify(data, null, 2);
+  });
+}
+
+async function renderW04() {
+  content.innerHTML = `
+    <div class="panel">
+      <h4>부호값 참조</h4>
+      <div class="grid-2">
+        <select id="ref-cat">
+          <option value="language">언어코드</option>
+          <option value="roleTerm">역할어</option>
+          <option value="resourceType">자료형태</option>
+          <option value="mediaType">미디어타입</option>
+          <option value="publicationFrequency">간행빈도</option>
+          <option value="identifierType">식별기호유형</option>
+          <option value="channel">입수채널</option>
+        </select>
+        <input id="ref-query" placeholder="코드/라벨 검색" />
+      </div>
+      <div class="actions" style="margin-top: 10px;">
+        <button class="action" id="ref-run">조회</button>
+      </div>
+      <ul id="ref-list" class="list" style="margin-top: 10px;"></ul>
+    </div>
+  `;
+
+  async function load() {
+    const category = document.getElementById('ref-cat').value;
+    const query = document.getElementById('ref-query').value;
+    const data = await api(`/api/worker/reference-codes?category=${encodeURIComponent(category)}&query=${encodeURIComponent(query)}`);
+    const list = document.getElementById('ref-list');
+    list.innerHTML = data.items
+      .map((item) => `<li class="list-item"><strong>${escapeHtml(item.code)}</strong><span>${escapeHtml(item.label)}</span></li>`)
+      .join('');
+  }
+
+  document.getElementById('ref-run').addEventListener('click', load);
+  load();
+}
+
+async function renderW05() {
+  content.innerHTML = `
+    <div class="panel">
+      <h4>KDC 분류 검색</h4>
+      <div class="grid-2">
+        <input id="kdc-query" placeholder="예: 한국소설 또는 813" />
+        <button class="action" id="kdc-run">검색</button>
+      </div>
+      <ul id="kdc-list" class="list" style="margin-top: 10px;"></ul>
+    </div>
+  `;
+
+  async function load(query = '') {
+    const data = await api(`/api/worker/kdc-search?query=${encodeURIComponent(query)}`);
+    document.getElementById('kdc-list').innerHTML = data.items
+      .map((row) => `<li class="list-item"><strong>${escapeHtml(row.code)}</strong><span>${escapeHtml(row.keyword)}</span></li>`)
+      .join('');
+  }
+
+  document.getElementById('kdc-run').addEventListener('click', () => {
+    load(document.getElementById('kdc-query').value);
+  });
+
+  load('');
+}
+
+async function renderW06() {
+  content.innerHTML = `
+    <div class="panel">
+      <h4>대소문자 변환기</h4>
+      <textarea id="case-input" placeholder="영문 텍스트를 입력하세요."></textarea>
+      <div class="actions" style="margin-top: 10px;">
+        <button class="action" id="case-run">변환</button>
+      </div>
+      <pre id="case-result" class="mono" style="margin-top: 10px; white-space: pre-wrap;"></pre>
+    </div>
+  `;
+
+  document.getElementById('case-run').addEventListener('click', async () => {
+    const text = document.getElementById('case-input').value;
+    const data = await api('/api/worker/case-transform', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    });
+
+    document.getElementById('case-result').textContent = JSON.stringify(data.result, null, 2);
+  });
+}
+
+async function renderW07() {
+  content.innerHTML = `
+    <div class="panel">
+      <h4>이중 띄어쓰기 검사</h4>
+      <textarea id="space-input" placeholder="검사할 문장을 붙여넣으세요."></textarea>
+      <div class="actions" style="margin-top: 10px;">
+        <button class="action" id="space-run">검사</button>
+      </div>
+      <pre id="space-result" class="mono" style="margin-top: 10px; white-space: pre-wrap;"></pre>
+    </div>
+  `;
+
+  document.getElementById('space-run').addEventListener('click', async () => {
+    const text = document.getElementById('space-input').value;
+    const data = await api('/api/worker/spacing-check', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    });
+    document.getElementById('space-result').textContent = JSON.stringify(data.result, null, 2);
+  });
+}
+
+async function renderM01() {
+  const data = await api('/api/manager/dashboard');
+
+  content.innerHTML = `
+    <div class="panel grid-4">
+      <div class="kpi"><span>전체 자료</span><strong>${data.summary.total}</strong></div>
+      <div class="kpi"><span>구축중</span><strong>${data.summary.inProgress}</strong></div>
+      <div class="kpi"><span>형식점검</span><strong>${data.summary.formatCheck}</strong></div>
+      <div class="kpi"><span>납품완료</span><strong>${data.summary.delivered}</strong></div>
+    </div>
+
+    <div class="panel">
+      <h4>마감 임박 경고</h4>
+      <p>D-1 이내 미완료 자료: <strong>${data.deadlineWarning}</strong>건</p>
+    </div>
+
+    <div class="panel grid-3">
+      <div>
+        <h4>공정 단계별 현황</h4>
+        <ul class="list">
+          ${data.byStage
+            .map((row) => `<li class="list-item"><span>${escapeHtml(row.status)}</span><strong>${row.count}</strong></li>`)
+            .join('')}
+        </ul>
+      </div>
+      <div>
+        <h4>작업자 진행률</h4>
+        <ul class="list">
+          ${data.workerProgress
+            .map(
+              (row) => `<li class="list-item"><span>${escapeHtml(row.name)}</span><strong>${row.completed_count || 0}/${row.assigned_count || 0}</strong></li>`
+            )
+            .join('')}
+        </ul>
+      </div>
+      <div>
+        <h4>실시간 알림</h4>
+        <ul class="list">
+          ${data.alerts
+            .map((alert) => `<li class="list-item"><span>${escapeHtml(alert.message)}</span><small>${escapeHtml(alert.created_at)}</small></li>`)
+            .join('')}
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+async function renderM02() {
+  const listData = await api('/api/manager/materials');
+
+  content.innerHTML = `
+    <div class="panel">
+      <h4>신규 자료 등록</h4>
+      <form id="material-form" class="grid-3">
+        <input name="id" required placeholder="자료 ID (예: M-20260410)" />
+        <input name="title" required placeholder="제목" />
+        <input name="type" required placeholder="자료 유형" />
+        <input name="channel" required placeholder="입수 채널" />
+        <input name="identifier" required placeholder="ISBN/ISSN" />
+        <input name="dueDate" placeholder="마감일 (YYYY-MM-DD)" />
+        <select name="identifierType">
+          <option value="ISBN">ISBN</option>
+          <option value="ISSN">ISSN</option>
+        </select>
+        <button class="action alt" type="button" id="dup-check-btn">중복검사</button>
+        <button class="action" type="submit">등록</button>
+      </form>
+      <p id="dup-check-result" class="mono"></p>
+    </div>
+
+    <div class="panel">
+      <h4>엑셀 일괄 등록</h4>
+      <p>컬럼: id, title, type, channel, identifier, identifierType, dueDate</p>
+      <div class="actions" style="margin-bottom: 10px;">
+        <a class="action alt" href="/api/manager/materials/upload-template">업로드 양식 다운로드</a>
+      </div>
+      <form id="material-upload-form" class="grid-2">
+        <input type="file" id="material-upload-file" accept=".xlsx,.xls" required />
+        <button class="action" type="submit">엑셀 업로드 등록</button>
+      </form>
+      <pre id="material-upload-result" class="mono" style="margin-top:10px;white-space:pre-wrap;"></pre>
+    </div>
+
+    <div class="panel">
+      <h4>자료 목록</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>제목</th><th>유형</th><th>채널</th><th>식별기호</th><th>상태</th></tr>
+          </thead>
+          <tbody>
+            ${listData.materials
+              .map(
+                (m) => `
+                <tr>
+                  <td>${escapeHtml(m.id)}</td>
+                  <td>${escapeHtml(m.title)}</td>
+                  <td>${escapeHtml(m.type)}</td>
+                  <td>${escapeHtml(m.channel)}</td>
+                  <td>${escapeHtml(m.identifier)}</td>
+                  <td>${escapeHtml(m.status)}</td>
+                </tr>
+              `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  async function runDuplicateCheck() {
+    const identifier = content.querySelector('[name="identifier"]').value.trim();
+    if (!identifier) {
+      document.getElementById('dup-check-result').textContent = '식별기호를 입력하세요.';
+      return { isDuplicate: false };
+    }
+
+    const result = await api(
+      `/api/manager/materials/duplicate-check?identifier=${encodeURIComponent(identifier)}`
+    );
+    document.getElementById('dup-check-result').textContent = result.isDuplicate
+      ? `중복 감지: ${result.duplicate.id} / ${result.duplicate.title}`
+      : '중복 없음';
+    return result;
+  }
+
+  document.getElementById('dup-check-btn').addEventListener('click', runDuplicateCheck);
+
+  document.getElementById('material-upload-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = document.getElementById('material-upload-file').files[0];
+    if (!file) {
+      showToast('업로드할 엑셀 파일을 선택하세요.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    const result = await api('/api/manager/materials/upload', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const failureLines = (result.failures || [])
+      .slice(0, 20)
+      .map((row) => `행 ${row.rowNumber} (${row.id || '-'}) : ${row.reasons.join(', ')}`);
+
+    document.getElementById('material-upload-result').textContent = [
+      `총 ${result.total}건`,
+      `등록 ${result.insertedCount}건`,
+      `실패 ${result.failedCount}건`,
+      failureLines.length ? `실패 상세(최대 20건)\n${failureLines.join('\n')}` : '실패 상세 없음',
+    ].join('\n');
+
+    showToast(`엑셀 업로드 완료: ${result.insertedCount}건 등록`);
+  });
+
+  document.getElementById('material-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const payload = Object.fromEntries(new FormData(form).entries());
+
+    const duplicateResult = await runDuplicateCheck();
+    if (duplicateResult.isDuplicate) {
+      showToast('중복 자료가 있어 등록을 중단했습니다.');
+      return;
+    }
+
+    await api('/api/manager/materials', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    showToast('자료가 등록되었습니다.');
+    openScreen(state.currentScreen);
+  });
+}
+
+async function renderM03() {
+  const [materialsData, workersData] = await Promise.all([
+    api('/api/manager/materials?status=배분대기'),
+    api('/api/manager/workers'),
+  ]);
+
+  state.workers = workersData.workers;
+
+  content.innerHTML = `
+    <div class="panel">
+      <h4>일괄 배분</h4>
+      <div class="grid-3">
+        <select id="bulk-worker">
+          ${workersData.workers
+            .map((w) => `<option value="${w.id}">${escapeHtml(w.name)}</option>`)
+            .join('')}
+        </select>
+        <input id="bulk-due" type="date" />
+        <button class="action" id="bulk-assign-btn">선택 항목 일괄 배분</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4>배분 대기 자료</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>선택</th><th>ID</th><th>제목</th><th>유형</th><th>마감일</th><th>작업자</th><th>배분</th></tr>
+          </thead>
+          <tbody>
+            ${materialsData.materials
+              .map(
+                (m) => `
+                <tr>
+                  <td><input type="checkbox" data-select-material="${escapeHtml(m.id)}" /></td>
+                  <td>${escapeHtml(m.id)}</td>
+                  <td>${escapeHtml(m.title)}</td>
+                  <td>${escapeHtml(m.type)}</td>
+                  <td><input data-due="${escapeHtml(m.id)}" type="date" value="${escapeHtml(m.due_date || '')}" /></td>
+                  <td>
+                    <select data-worker="${escapeHtml(m.id)}">
+                      ${workersData.workers
+                        .map((w) => `<option value="${w.id}">${escapeHtml(w.name)}</option>`)
+                        .join('')}
+                    </select>
+                  </td>
+                  <td><button class="action" data-assign="${escapeHtml(m.id)}">배분</button></td>
+                </tr>
+              `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('bulk-assign-btn').addEventListener('click', async () => {
+    const checked = Array.from(content.querySelectorAll('[data-select-material]:checked')).map(
+      (input) => input.dataset.selectMaterial
+    );
+    if (!checked.length) {
+      showToast('일괄 배분할 자료를 선택하세요.');
+      return;
+    }
+
+    const userId = document.getElementById('bulk-worker').value;
+    const dueDate = document.getElementById('bulk-due').value;
+    await api('/api/manager/materials/bulk-assign', {
+      method: 'POST',
+      body: JSON.stringify({
+        userId,
+        dueDate,
+        materialIds: checked,
+      }),
+    });
+
+    showToast(`${checked.length}건 일괄 배분 완료`);
+    openScreen(state.currentScreen);
+  });
+
+  content.querySelectorAll('[data-assign]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const id = button.dataset.assign;
+      const userId = content.querySelector(`[data-worker="${id}"]`).value;
+      const dueDate = content.querySelector(`[data-due="${id}"]`).value;
+      await api(`/api/manager/materials/${id}/assign`, {
+        method: 'POST',
+        body: JSON.stringify({ userId, dueDate }),
+      });
+      showToast(`${id} 배분 완료`);
+      openScreen(state.currentScreen);
+    });
+  });
+}
+
+async function renderM04() {
+  const quality = await api('/api/manager/quality');
+
+  content.innerHTML = `
+    <div class="panel grid-2">
+      <div>
+        <h4>품질 점검 실행</h4>
+        <form id="quality-form" class="stack">
+          <input name="batchId" placeholder="배치 ID (미입력 시 자동)" />
+          <select name="type">
+            <option value="전수점검">전수점검</option>
+            <option value="샘플링">10% 샘플링</option>
+          </select>
+          <input name="total" type="number" min="1" required placeholder="검사 대상 건수" />
+          <input name="errorCount" type="number" min="0" required placeholder="오류 건수" />
+          <button class="action" type="submit">점검 실행</button>
+        </form>
+      </div>
+      <div>
+        <h4>합격 기준</h4>
+        <p>오류율 0.10% 이하: 합격</p>
+        <p>오류율 0.10% 초과: 불합격</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4>품질 점검 이력</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>배치ID</th><th>유형</th><th>총건수</th><th>오류건수</th><th>오류율</th><th>결과</th><th>일시</th></tr>
+          </thead>
+          <tbody>
+            ${quality.inspections
+              .map(
+                (row) => `
+                <tr>
+                  <td>${escapeHtml(row.batch_id)}</td>
+                  <td>${escapeHtml(row.inspection_type)}</td>
+                  <td>${row.total}</td>
+                  <td>${row.error_count}</td>
+                  <td>${row.error_rate}%</td>
+                  <td><span class="badge ${row.result === '합격' ? 'ok' : 'fail'}">${row.result}</span></td>
+                  <td>${escapeHtml(row.inspected_at)}</td>
+                </tr>
+              `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('quality-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+    payload.total = Number(payload.total);
+    payload.errorCount = Number(payload.errorCount);
+
+    const result = await api('/api/manager/quality/run', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    showToast(`${result.batchId} ${result.result}`);
+    openScreen(state.currentScreen);
+  });
+}
+
+async function renderM05() {
+  const materialsData = await api('/api/manager/materials');
+
+  content.innerHTML = `
+    <div class="panel">
+      <h4>납품 자동 검증</h4>
+      <p>URL 응답 코드, 납품 파일 SHA-256, 표지 이미지 해상도(최소 300x400)를 검사합니다.</p>
+      <form id="delivery-form" class="grid-2">
+        <select name="materialId" required>
+          ${materialsData.materials.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)} - ${escapeHtml(m.title)}</option>`).join('')}
+        </select>
+        <input name="url" placeholder="https://example.com/resource" required />
+        <input type="file" name="file" accept=".pdf,.epub,.zip" required />
+        <input type="file" name="coverImage" accept=".jpg,.jpeg,.png,.webp" required />
+        <button class="action" type="submit">검증 실행</button>
+      </form>
+      <pre id="delivery-result" class="mono" style="margin-top: 10px; white-space: pre-wrap;"></pre>
+    </div>
+  `;
+
+  document.getElementById('delivery-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const payload = new FormData(event.currentTarget);
+    const result = await api('/api/manager/delivery/check', {
+      method: 'POST',
+      body: payload,
+    });
+
+    document.getElementById('delivery-result').textContent = JSON.stringify(result, null, 2);
+    showToast(`납품검증 결과: ${result.status}`);
+  });
+}
+
+async function renderM06() {
+  const stats = await api('/api/manager/stats');
+  const maxType = Math.max(1, ...stats.typeStats.map((row) => Number(row.count || 0)));
+  const maxStatus = Math.max(1, ...stats.statusStats.map((row) => Number(row.count || 0)));
+  const maxMonthly = Math.max(1, ...stats.monthly.map((row) => Number(row.count || 0)));
+
+  function buildBars(rows, maxValue, labelKey) {
+    if (!rows.length) {
+      return '<p>데이터 없음</p>';
+    }
+    return rows
+      .map((row) => {
+        const count = Number(row.count || 0);
+        const ratio = Math.max(6, Math.round((count / maxValue) * 100));
+        return `
+          <div style="display:grid;grid-template-columns:140px 1fr 56px;gap:8px;align-items:center;margin-bottom:8px;">
+            <span>${escapeHtml(row[labelKey])}</span>
+            <div style="height:12px;background:#f3edd9;border-radius:999px;overflow:hidden;">
+              <div style="height:100%;width:${ratio}%;background:linear-gradient(90deg,#ffd54a,#f2b600);"></div>
+            </div>
+            <strong>${count}</strong>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  content.innerHTML = `
+    <div class="panel grid-3">
+      <div>
+        <h4>자료유형별</h4>
+        ${buildBars(stats.typeStats, maxType, 'type')}
+      </div>
+      <div>
+        <h4>상태별</h4>
+        ${buildBars(stats.statusStats, maxStatus, 'status')}
+      </div>
+      <div>
+        <h4>월별 처리량</h4>
+        ${buildBars(stats.monthly, maxMonthly, 'ym')}
+      </div>
+    </div>
+  `;
+}
+
+async function renderM07() {
+  content.innerHTML = `
+    <div class="panel grid-2">
+      <div>
+        <h4>샘플 데이터 점검</h4>
+        <button class="action" id="sample-inspect">샘플 데이터로 테스트</button>
+      </div>
+      <div>
+        <h4>엑셀 업로드 점검</h4>
+        <input type="file" id="inspect-file" accept=".xlsx,.xls" />
+        <div class="actions" style="margin-top: 10px;">
+          <button class="action" id="upload-inspect">업로드 후 점검</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4>점검 결과</h4>
+      <div id="inspect-summary" class="mono"></div>
+      <div class="grid-2" style="margin-top: 10px;">
+        <select id="inspect-filter">
+          <option value="all">전체</option>
+          <option value="error">오류만</option>
+          <option value="normal">정상만</option>
+        </select>
+        <input id="inspect-search" placeholder="자료ID 검색" />
+      </div>
+      <div class="table-wrap" style="margin-top: 10px;">
+        <table>
+          <thead>
+            <tr><th>자료ID</th><th>상태</th><th>오류 수</th><th>오류 상세</th></tr>
+          </thead>
+          <tbody id="inspect-rows">
+            <tr><td colspan="4">점검을 실행하면 결과가 표시됩니다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <a id="error-download" class="action alt hidden" href="#">오류목록 다운로드</a>
+      </div>
+    </div>
+  `;
+
+  const summaryEl = document.getElementById('inspect-summary');
+  const rowsEl = document.getElementById('inspect-rows');
+  const downloadLink = document.getElementById('error-download');
+  const filterEl = document.getElementById('inspect-filter');
+  const searchEl = document.getElementById('inspect-search');
+  let currentRows = [];
+
+  function renderRows() {
+    const filter = filterEl.value;
+    const keyword = searchEl.value.trim().toLowerCase();
+
+    const filtered = currentRows.filter((row) => {
+      if (filter === 'error' && row.isValid) {
+        return false;
+      }
+      if (filter === 'normal' && !row.isValid) {
+        return false;
+      }
+      if (keyword && !String(row.materialId || '').toLowerCase().includes(keyword)) {
+        return false;
+      }
+      return true;
+    });
+
+    rowsEl.innerHTML = filtered.length
+      ? filtered
+          .map((row) => {
+            const detail = row.errors
+              .map((error) => `[${error.ruleId || 'rule'}] ${error.field}: ${error.message}`)
+              .join(' / ');
+            return `
+              <tr>
+                <td>${escapeHtml(row.materialId)}</td>
+                <td><span class="badge ${row.isValid ? 'ok' : 'fail'}">${row.isValid ? '정상' : '오류'}</span></td>
+                <td>${row.errors.length}</td>
+                <td>${escapeHtml(detail || '-')}</td>
+              </tr>
+            `;
+          })
+          .join('')
+      : '<tr><td colspan="4">조건에 맞는 결과가 없습니다.</td></tr>';
+  }
+
+  function updateInspectionUI(result) {
+    currentRows = Array.isArray(result.rows) ? result.rows : [];
+    summaryEl.textContent = `총 ${result.total}건 / 오류 ${result.errorCount}건 / 오류율 ${result.errorRate}% / 판정 ${result.result}`;
+    renderRows();
+
+    if (result.inspectionId) {
+      state.lastInspectionId = result.inspectionId;
+      downloadLink.href = `/api/manager/format-inspection/download/${result.inspectionId}`;
+      downloadLink.classList.remove('hidden');
+    }
+  }
+
+  filterEl.addEventListener('change', renderRows);
+  searchEl.addEventListener('input', renderRows);
+
+  document.getElementById('sample-inspect').addEventListener('click', async () => {
+    const data = await api('/api/manager/format-inspection/sample', { method: 'POST' });
+    updateInspectionUI(data);
+    showToast(`샘플 점검 완료: ${data.result}`);
+  });
+
+  document.getElementById('upload-inspect').addEventListener('click', async () => {
+    const file = document.getElementById('inspect-file').files[0];
+    if (!file) {
+      showToast('엑셀 파일을 선택하세요.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const data = await api('/api/manager/format-inspection/upload', {
+      method: 'POST',
+      body: formData,
+    });
+
+    updateInspectionUI(data);
+    showToast(`업로드 점검 완료: ${data.result}`);
+  });
+}
+
+async function renderM08() {
+  content.innerHTML = `
+    <div class="panel">
+      <h4>산출물 자동 생성</h4>
+      <p>A0100 점검내역서 / A0200 품질점검내역서 / A0300 연동점검내역서 3종을 생성합니다.</p>
+      <div class="actions">
+        <button class="action" id="gen-report">산출물 3종 생성</button>
+      </div>
+      <ul id="report-files" class="list" style="margin-top: 10px;"></ul>
+    </div>
+  `;
+
+  document.getElementById('gen-report').addEventListener('click', async () => {
+    const result = await api('/api/manager/reports/generate', { method: 'POST' });
+    document.getElementById('report-files').innerHTML = result.files
+      .map(
+        (file) => `
+        <li class="list-item">
+          <span>${escapeHtml(file.name)}</span>
+          <a class="action alt" href="${escapeHtml(file.downloadPath)}">다운로드</a>
+        </li>
+      `
+      )
+      .join('');
+
+    showToast('산출물 3종 생성 완료');
+  });
+}
+
+async function renderM09() {
+  const usersData = await api('/api/manager/users');
+
+  content.innerHTML = `
+    <div class="panel">
+      <h4>사용자 발급</h4>
+      <form id="user-create-form" class="grid-4">
+        <input name="username" placeholder="아이디 (영문/숫자 4~30자)" required />
+        <input name="name" placeholder="이름" required />
+        <select name="role" required>
+          <option value="builder">작업자(builder)</option>
+          <option value="manager">관리자(manager)</option>
+        </select>
+        <input name="password" placeholder="비밀번호(미입력 시 임시비번 자동발급)" />
+        <button class="action" type="submit">사용자 발급</button>
+      </form>
+      <pre id="user-create-result" class="mono" style="margin-top:10px;white-space:pre-wrap;"></pre>
+    </div>
+
+    <div class="panel">
+      <h4>사용자 관리</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>아이디</th><th>이름</th><th>역할</th><th>상태</th><th>배정건수</th><th>관리</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(usersData.users || [])
+              .map(
+                (user) => `
+                  <tr>
+                    <td>${user.id}</td>
+                    <td>${escapeHtml(user.username)}</td>
+                    <td><input id="u-name-${user.id}" value="${escapeHtml(user.name)}" /></td>
+                    <td>
+                      <select id="u-role-${user.id}">
+                        <option value="builder" ${user.role === 'builder' ? 'selected' : ''}>builder</option>
+                        <option value="manager" ${user.role === 'manager' ? 'selected' : ''}>manager</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="u-active-${user.id}">
+                        <option value="1" ${Number(user.is_active) === 1 ? 'selected' : ''}>활성</option>
+                        <option value="0" ${Number(user.is_active) !== 1 ? 'selected' : ''}>비활성</option>
+                      </select>
+                    </td>
+                    <td>${Number(user.assigned_count || 0)}</td>
+                    <td>
+                      <div style="display:grid;grid-template-columns:1fr;gap:6px;">
+                        <button class="action alt" data-user-save="${user.id}">정보 저장</button>
+                        <input id="u-pass-${user.id}" placeholder="신규 비밀번호(미입력 시 자동발급)" />
+                        <button class="action" data-user-reset="${user.id}">비밀번호 재발급</button>
+                      </div>
+                    </td>
+                  </tr>
+                `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('user-create-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const result = await api('/api/manager/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    const lines = [
+      `발급 완료: ${result.user.username} (${result.user.role})`,
+      result.issuedPassword ? `임시 비밀번호: ${result.issuedPassword}` : '입력한 비밀번호로 발급됨',
+    ];
+    document.getElementById('user-create-result').textContent = lines.join('\n');
+    showToast('사용자 발급 완료');
+    openScreen(state.currentScreen);
+  });
+
+  content.querySelectorAll('[data-user-save]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const userId = button.dataset.userSave;
+      const name = document.getElementById(`u-name-${userId}`).value.trim();
+      const role = document.getElementById(`u-role-${userId}`).value;
+      const isActive = document.getElementById(`u-active-${userId}`).value === '1';
+
+      const result = await api(`/api/manager/users/${userId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name, role, isActive }),
+      });
+      const releasedCount = Number(result.releasedCount || 0);
+
+      showToast(`사용자 ${userId} 정보 저장 완료${releasedCount > 0 ? ` / 회수 ${releasedCount}건` : ''}`);
+      openScreen(state.currentScreen);
+    });
+  });
+
+  content.querySelectorAll('[data-user-reset]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const userId = button.dataset.userReset;
+      const password = document.getElementById(`u-pass-${userId}`).value;
+      const result = await api(`/api/manager/users/${userId}/reset-password`, {
+        method: 'POST',
+        body: JSON.stringify({ password }),
+      });
+
+      const message = result.issuedPassword
+        ? `임시 비밀번호: ${result.issuedPassword}`
+        : '입력한 비밀번호로 변경 완료';
+
+      showToast(`${result.username} 비밀번호 변경 완료`);
+      document.getElementById(`u-pass-${userId}`).value = '';
+      alert(message);
+    });
+  });
+}
+
+checkSession();
+
+</script>
+  </body>
+</html>
+
